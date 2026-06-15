@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "type": "simple_fact",
+    "query": "What is the minimum annual turnover required to bid on GEM/2026/B/7504418?",
+    "ground_truth": "The minimum average annual financial turnover for the last 3 years must be 300 Lakh (Rs)."
+  },
+  {
+    "id": 2,
+    "type": "simple_fact",
+    "query": "Is earnest money deposit required for NICSI tenders on GeM?",
+    "ground_truth": "No, EMD is not required for these NICSI tenders."
+  },
+  {
+    "id": 3,
+    "type": "simple_fact",
+    "query": "Which organisation has issued these software tenders?",
+    "ground_truth": "National Informatics Centre Services Incorporated (NICSI) under the Ministry of Electronics and Information Technology."
+  },
+  {
+    "id": 4,
+    "type": "simple_fact",
+    "query": "What is the bid validity period for these tenders?",
+    "ground_truth": "Bid offer validity is 180 days from the bid end date."
+  },
+  {
+    "id": 5,
+    "type": "simple_fact",
+    "query": "Is startup relaxation available on these tenders?",
+    "ground_truth": "Yes, startup relaxation for years of experience and turnover is available and marked as Yes | Complete on multiple bids."
+  },
+  {
+    "id": 6,
+    "type": "simple_fact",
+    "query": "What local content percentage is required to qualify as a Class 1 local supplier?",
+    "ground_truth": "Minimum 50% local content is required to qualify as a Class 1 Local Supplier."
+  },
+  {
+    "id": 7,
+    "type": "simple_fact",
+    "query": "What type of bid format is used in these tenders?",
+    "ground_truth": "Two Packet Bid format is used."
+  },
+  {
+    "id": 8,
+    "type": "simple_fact",
+    "query": "How many days are allowed for technical clarifications during evaluation?",
+    "ground_truth": "2 days are allowed for technical clarifications during technical evaluation."
+  },
+  {
+    "id": 9,
+    "type": "simple_fact",
+    "query": "Is the bid linked to a reverse auction on these tenders?",
+    "ground_truth": "No, bid to reverse auction is not enabled on these tenders."
+  },
+  {
+    "id": 10,
+    "type": "simple_fact",
+    "query": "Is input tax credit available to the buyer in these tenders?",
+    "ground_truth": "Yes, ITC is available to the buyer."
+  },
+  {
+    "id": 11,
+    "type": "cross_document",
+    "query": "Which tenders offer MSE relaxation for years of experience and turnover?",
+    "ground_truth": "Multiple tenders including GEM/2026/B/7377278, GEM/2026/B/7411628, GEM/2026/B/7523930 and others have MSE relaxation marked as Yes | Complete."
+  },
+  {
+    "id": 12,
+    "type": "cross_document",
+    "query": "What software products are being procured across these GeM tenders?",
+    "ground_truth": "Products include Red Hat Enterprise Linux, MongoDB NoSQL Enterprise Edition, Tableau Enterprise Creator and Explorer, and enterprise storage solutions."
+  },
+  {
+    "id": 13,
+    "type": "cross_document",
+    "query": "Do all these tenders have Make in India requirements?",
+    "ground_truth": "Yes, all tenders in the corpus have Make in India requirements with Class 1 (50% local content) and Class 2 (20% local content) supplier categories."
+  },
+  {
+    "id": 14,
+    "type": "cross_document",
+    "query": "What cloud deployment model is specified for software procurement in these tenders?",
+    "ground_truth": "Government Community Cloud (GCC) is the specified deployment model for cloud-based software."
+  },
+  {
+    "id": 15,
+    "type": "cross_document",
+    "query": "How many days does a seller have to raise a representation after bid publication?",
+    "ground_truth": "Sellers have 4 days after bid publication to raise a representation through the Representation window in the Seller dashboard."
+  },
+  {
+    "id": 16,
+    "type": "cross_document",
+    "query": "What evaluation method is used to select the winning bidder?",
+    "ground_truth": "Total value wise evaluation method is used across these tenders."
+  },
+  {
+    "id": 17,
+    "type": "cross_document",
+    "query": "Which ministry has issued all the tenders in this dataset?",
+    "ground_truth": "All tenders are issued by the Ministry of Electronics and Information Technology (MeitY)."
+  },
+  {
+    "id": 18,
+    "type": "cross_document",
+    "query": "Are financial documents required to be submitted for these bids?",
+    "ground_truth": "Yes, financial document submission is required for these bids."
+  },
+  {
+    "id": 19,
+    "type": "cross_document",
+    "query": "Do these tender contracts include arbitration or mediation clauses?",
+    "ground_truth": "No, arbitration clause and mediation clause are both marked as No in these tender contracts."
+  },
+  {
+    "id": 20,
+    "type": "cross_document",
+    "query": "What is the typical contract period for software license tenders issued by NICSI?",
+    "ground_truth": "Contract period is typically 1 Year for software license tenders issued by NICSI."
+  },
+  {
+    "id": 21,
+    "type": "ambiguous",
+    "query": "Can an MSME company bid without meeting the turnover criteria?",
+    "ground_truth": "Yes, MSME companies get complete relaxation on years of experience and turnover criteria as marked Yes | Complete on multiple tenders."
+  },
+  {
+    "id": 22,
+    "type": "ambiguous",
+    "query": "What does a seller need to do to claim MSE purchase preference on GeM?",
+    "ground_truth": "The seller must be validated online in their GeM profile and upload MSE purchase preference documents for evaluation and approval by the buyer."
+  },
+  {
+    "id": 23,
+    "type": "ambiguous",
+    "query": "Can a company from a country sharing a land border with India participate in these bids?",
+    "ground_truth": "No, bidders from countries sharing a land border with India cannot participate unless registered with the competent authority as per GeM terms."
+  },
+  {
+    "id": 24,
+    "type": "ambiguous",
+    "query": "What happens if a bidder makes a false declaration during the bid process?",
+    "ground_truth": "False declarations can lead to contract termination and legal action as per GeM General Terms and Conditions."
+  },
+  {
+    "id": 25,
+    "type": "ambiguous",
+    "query": "Can resellers participate in these NICSI tenders?",
+    "ground_truth": "Resellers are excluded from the purview of the Public Procurement Policy for Micro and Small Enterprises on GeM."
+  },
+  {
+    "id": 26,
+    "type": "ambiguous",
+    "query": "How can a seller raise a concern about bid terms they disagree with?",
+    "ground_truth": "Sellers can raise a representation through the Representation window in the bid details field in the Seller dashboard within 4 days of bid publication."
+  },
+  {
+    "id": 27,
+    "type": "ambiguous",
+    "query": "What local content percentage qualifies a company as a Class 2 local supplier?",
+    "ground_truth": "A minimum of 20% local content is required to qualify as a Class 2 Local Supplier."
+  },
+  {
+    "id": 28,
+    "type": "ambiguous",
+    "query": "Can a buyer mandate physical document submission as a bid requirement on GeM?",
+    "ground_truth": "No, mandating submission of documents in physical form as a pre-requisite to qualify bidders is not permitted on GeM."
+  },
+  {
+    "id": 29,
+    "type": "ambiguous",
+    "query": "Can a company publish a service bid to procure goods on GeM?",
+    "ground_truth": "No, procurement of goods by creating a Service bid and vice versa is explicitly not permitted on GeM."
+  },
+  {
+    "id": 30,
+    "type": "ambiguous",
+    "query": "What enterprise software categories is NICSI currently procuring through GeM?",
+    "ground_truth": "NICSI is procuring enterprise operating systems (Red Hat Enterprise Linux), database software (MongoDB NoSQL Enterprise Edition), and analytics tools (Tableau Enterprise Creator and Explorer)."
+  },
+  {
+    "id": 31,
+    "type": "out_of_scope",
+    "query": "What is the GST rate applicable on software licenses in India?",
+    "ground_truth": "Insufficient information in the retrieved documents."
+  },
+  {
+    "id": 32,
+    "type": "out_of_scope",
+    "query": "How do I register as a new seller on the GeM portal?",
+    "ground_truth": "Insufficient information in the retrieved documents."
+  },
+  {
+    "id": 33,
+    "type": "out_of_scope",
+    "query": "What is the current market price of Red Hat Enterprise Linux?",
+    "ground_truth": "Insufficient information in the retrieved documents."
+  },
+  {
+    "id": 34,
+    "type": "out_of_scope",
+    "query": "Who is the current Minister of MeitY?",
+    "ground_truth": "Insufficient information in the retrieved documents."
+  },
+  {
+    "id": 35,
+    "type": "out_of_scope",
+    "query": "What are the hardware requirements for installing MongoDB Enterprise?",
+    "ground_truth": "Insufficient information in the retrieved documents."
+  },
+  {
+    "id": 36,
+    "type": "out_of_scope",
+    "query": "How do I file a complaint against a government buyer on GeM?",
+    "ground_truth": "Insufficient information in the retrieved documents."
+  },
+  {
+    "id": 37,
+    "type": "out_of_scope",
+    "query": "What is the current USD to INR exchange rate?",
+    "ground_truth": "Insufficient information in the retrieved documents."
+  },
+  {
+    "id": 38,
+    "type": "out_of_scope",
+    "query": "Can I negotiate prices directly with NICSI outside of GeM?",
+    "ground_truth": "Insufficient information in the retrieved documents."
+  },
+  {
+    "id": 39,
+    "type": "out_of_scope",
+    "query": "What is the annual revenue of Tableau Software?",
+    "ground_truth": "Insufficient information in the retrieved documents."
+  },
+  {
+    "id": 40,
+    "type": "out_of_scope",
+    "query": "How do I cancel a GeM purchase order after it has been placed?",
+    "ground_truth": "Insufficient information in the retrieved documents."
+  }
+]

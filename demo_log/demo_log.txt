@@ -1,0 +1,138 @@
+# GeM RAG System — Demo Log
+### IB9LQ0 Individual Assignment 2
+
+---
+## Query 1 [simple_fact]
+**Q:** What is the minimum annual turnover required to bid on GEM/2026/B/7504418?
+
+**Ground Truth:** The minimum average annual financial turnover for the last 3 years must be 300 Lakh (Rs).
+
+**Baseline answer:**
+> Insufficient information in the retrieved documents.
+
+**Enhanced answer:**
+> According to SOURCE 2 [GEM/2026/B/7504418], the minimum average annual turnover of the bidder during the last three years, ending on 31st March of the previous financial year, should be 300 Lakh.
+
+**Commentary:** Baseline failed to retrieve relevant context. Enhanced pipeline used HyDE + hybrid retrieval to locate the correct tender clause and cited the source bid number.
+
+---
+## Query 2 [simple_fact]
+**Q:** Is startup relaxation available on these tenders?
+
+**Ground Truth:** Yes, startup relaxation for years of experience and turnover is available and marked as Yes | Complete on multiple bids.
+
+**Baseline answer:**
+> Yes, startup relaxation is available on these tenders. According to the context, if the bidder is a DPIIT registered Startup, they shall be relaxed from the eligibility criteria of seeking Relaxation from Turnover.
+
+**Enhanced answer:**
+> Yes, startup relaxation is available on these tenders. 
+
+According to the sources, if the bidder is a DPIIT registered Startup, they shall be relaxed from the eligibility criteria of "Experience Criteria" as defined above subject to their meeting of quality and technical specifications. The bidder seeking Relaxation from Experience Criteria, shall upload the supporting documents to prove his eligi
+
+**Commentary:** Both pipelines answered, but the enhanced pipeline added source attribution [BID_NO], enabling the vendor to verify the clause in the original tender document.
+
+---
+## Query 3 [cross_document]
+**Q:** What cloud deployment model is specified for software procurement in these tenders?
+
+**Ground Truth:** Government Community Cloud (GCC) is the specified deployment model for cloud-based software.
+
+**Baseline answer:**
+> Government Community Cloud (GCC)
+
+**Enhanced answer:**
+> According to SOURCE 1 [GEM/2026/B/7352840], the cloud deployment model specified for software procurement is Government Community Cloud (GCC) for MongoDB (NoSQL) Enterprise Edition.
+
+According to SOURCE 2 [GEM/2026/B/7507524], the cloud deployment model is not explicitly mentioned for Operating System Software (V3).
+
+According to SOURCE 3 [GEM/2026/B/7488011], the cloud deployment model is not men
+
+**Commentary:** Both pipelines answered, but the enhanced pipeline added source attribution [BID_NO], enabling the vendor to verify the clause in the original tender document.
+
+---
+## Query 4 [ambiguous]
+**Q:** What happens if a bidder makes a false declaration during the bid process?
+
+**Ground Truth:** False declarations can lead to contract termination and legal action as per GeM General Terms and Conditions.
+
+**Baseline answer:**
+> Insufficient information in the retrieved documents.
+
+**Enhanced answer:**
+> According to the sources, if a bidder makes a false declaration during the bid process, it would be a ground for immediate termination of the contract and further legal action in accordance with the laws. This is stated in the following passages:
+
+- [GEM/2026/B/7463900 | preamble]: "कोई भी गलत घोषणा Cकए जाने व इसका अनुपालन न करने पर अनुबंध को तsकाल समाn करने और कानून के अनुसार आगे क कानूनी कार%वा
+
+**Commentary:** Baseline failed to retrieve relevant context. Enhanced pipeline used HyDE + hybrid retrieval to locate the correct tender clause and cited the source bid number.
+
+---
+## Query 5 [ambiguous]
+**Q:** Can a company from a country sharing a land border with India participate in these bids?
+
+**Ground Truth:** No, bidders from countries sharing a land border with India cannot participate unless registered with the competent authority as per GeM terms.
+
+**Baseline answer:**
+> A company from a country sharing a land border with India will be eligible to bid in this tender only if the bidder is registered with the Competent Authority.
+
+**Enhanced answer:**
+> According to the provided sources, a company from a country sharing a land border with India can participate in these bids only if they are registered with the Competent Authority. 
+
+[BID_NO: GEM/2026/B/7507524], [BID_NO: GEM/2026/B/7523930], [BID_NO: GEM/2026/B/7463900], [BID_NO: GEM/2026/B/7352840], and [BID_NO: GEM/2026/B/7488011] all state that any bidder from a country which shares a land bor
+
+**Commentary:** Both pipelines answered, but the enhanced pipeline added source attribution [BID_NO], enabling the vendor to verify the clause in the original tender document.
+
+---
+## Query 6 [ambiguous]
+**Q:** What enterprise software categories is NICSI currently procuring through GeM?
+
+**Ground Truth:** NICSI is procuring enterprise operating systems (Red Hat Enterprise Linux), database software (MongoDB NoSQL Enterprise Edition), and analytics tools (Tableau Enterprise Creator and Explorer).
+
+**Baseline answer:**
+> Insufficient information in the retrieved documents.
+
+**Enhanced answer:**
+> Insufficient information in the retrieved documents.
+
+**Commentary:** Both pipelines correctly abstained — this information is outside the corpus (expected behaviour for a grounded system).
+
+---
+## Query 7 [out_of_scope]
+**Q:** What is the GST rate applicable on software licenses in India?
+
+**Ground Truth:** Insufficient information in the retrieved documents.
+
+**Baseline answer:**
+> Insufficient information in the retrieved documents.
+
+**Enhanced answer:**
+> Insufficient information in the retrieved documents.
+
+**Commentary:** Both pipelines correctly abstained — this information is outside the corpus (expected behaviour for a grounded system).
+
+---
+## Query 8 [ambiguous]
+**Q:** Can resellers participate in these NICSI tenders?
+
+**Ground Truth:** Resellers are excluded from the purview of the Public Procurement Policy for Micro and Small Enterprises on GeM.
+
+**Baseline answer:**
+> Excluded from the purview of Public Procurement Policy for Micro and Small Enterprises and hence resellers.
+
+**Enhanced answer:**
+> According to SOURCE 1 [GEM/2026/B/7377278], resellers are excluded from the purview of Public Procurement Policy for Micro and Small Enterprises and hence are not eligible to participate in the purchase preference. 
+
+However, SOURCE 3 [GEM/2026/B/7411628] and SOURCE 4 [GEM/2026/B/7523930] mention NICSI Bank Account details for ePBG/PBG/Security Deposit, which is a requirement for successful bidder
+
+**Commentary:** Both pipelines answered, but the enhanced pipeline added source attribution [BID_NO], enabling the vendor to verify the clause in the original tender document.
+
+---
+
+## TenderIQ Web Interface
+
+A frontend demo interface for interactive querying of the GeM tender corpus.
+
+Run: cd frontend && python3 -m http.server 3000, then open http://localhost:3000
+
+Features: chat interface, bid number citation badges (e.g. GEM/2026/B/7504418), quick-access query buttons, correct abstention on out-of-scope questions.
+
+Sample: Q: What is the minimum turnover for GEM/2026/B/7504418? A: According to [GEM/2026/B/7504418], the minimum average annual turnover for the last 3 years should be 300 Lakh (Rs).

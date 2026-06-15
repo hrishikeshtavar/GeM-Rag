@@ -1,0 +1,18 @@
+# Environment
+.env
+venv/
+
+# Data (too large for git)
+data/raw/
+data/chroma_db/
+data/bm25_index.pkl
+data/docstore.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+
+# Results (generated at runtime)
+results/

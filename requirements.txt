@@ -1,0 +1,30 @@
+# LLM
+groq
+langchain-groq
+
+# LangChain
+langchain
+langchain-community
+
+# Embeddings & vector store
+sentence-transformers
+chromadb
+
+# Sparse retrieval
+rank-bm25
+
+# PDF parsing
+pdfplumber
+pymupdf
+
+# Data & utilities
+pydantic
+python-dotenv
+pandas
+numpy
+tqdm
+rich
+
+# Evaluation
+ragas
+datasets

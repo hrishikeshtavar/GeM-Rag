@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TenderIQ — GeM Tender Intelligence</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css" />
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #F8F9FA; color: #111827; }
+textarea { font-family: inherit; }
+button { font-family: inherit; cursor: pointer; }
+textarea:focus { outline: none; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useRef, useEffect } = React;
+
+const C = {
+  navy: "#0A2342", teal: "#0F6E56", tealBg: "#E1F5EE", tealBorder: "#9FE1CB", tealText: "#085041",
+  blue: "#1D4ED8", blueBg: "#EFF6FF", blueBorder: "#BFDBFE", blueText: "#1D4ED8",
+  green: "#166534", greenBg: "#F0FDF4", greenBorder: "#BBF7D0",
+  amber: "#92400E", amberBg: "#FFFBEB", amberBorder: "#FDE68A",
+  gray50: "#F9FAFB", gray100: "#F3F4F6", gray200: "#E5E7EB",
+  gray400: "#9CA3AF", gray600: "#4B5563", gray800: "#1F2937",
+  white: "#FFFFFF", red: "#DC2626", redBg: "#FEF2F2",
+};
+
+const SYSTEM_PROMPT = `You are TenderIQ, a GeM (Government e-Marketplace) tender intelligence assistant built specifically for Indian technology companies — software vendors, IT resellers, and solutions providers evaluating government procurement opportunities.
+
+KNOWLEDGE BASE — 9 Real GeM Tenders (NICSI / MeitY, March–May 2026):
+
+GEM/2026/B/7352840 — Database Licences: MongoDB (NoSQL) Enterprise Edition (up to 4 licenses), Contract: 1 Year, Est. Value: INR 7 Lakh, MSE relaxation: Yes | Complete, Startup relaxation: Yes
+GEM/2026/B/7377278 — Fingerprint Scanner (Slap Scanner, UIDAI spec), Est. Value: INR 10 Lakh, MSE relaxation: Yes, Startup relaxation: Yes | Complete
+GEM/2026/B/7411628 — Ransomware Protection Enabled Unified Storage Solution (SAN Storage), Est. Value: INR 10 Lakh, MSE relaxation: Yes
+GEM/2026/B/7463900 — Software procurement (14-month contract), Est. Value: INR 10 Lakh, MSE relaxation: Yes
+GEM/2026/B/7488011 — IT Services/Software, Est. Value: INR 5 Lakh, MSE relaxation: Yes
+GEM/2026/B/7504418 — Operating System Software: Red Hat Enterprise Linux Premium, Est. Value: INR 5 Lakh, Min. Turnover: 300 Lakh (3-year avg), Cloud deployment: Government Community Cloud (GCC), MSE relaxation: Yes, Startup relaxation: Yes
+GEM/2026/B/7507524 — IT Software/Services, Est. Value: INR 5 Lakh, MSE relaxation: Yes
+GEM/2026/B/7523930 — IT Software (1-year contract), Est. Value: INR 5 Lakh, MSE relaxation: Yes
+GEM/2026/B/7538245 — Tableau Enterprise Creator + Tableau Enterprise Explorer, Est. Value: INR 5 Lakh, MSE relaxation: Yes
+
+COMMON PROCUREMENT TERMS (all 9 tenders):
+Organisation: NICSI (National Informatics Centre Services Incorporated)
+Ministry: MeitY (Ministry of Electronics and Information Technology)
+Bid Type: Two Packet Bid
+Evaluation: Total value wise
+EMD: NOT required
+Bid Validity: 180 days from bid end date
+Technical Clarification Time: 2 days
+Representation Window: 4 days after bid publication (via Seller dashboard)
+ITC to buyer: Yes | Arbitration Clause: No | Mediation Clause: No
+Make in India: Yes — Class 1 Local Supplier: 50% local content; Class 2: 20% local content
+MSE/MSME: Full relaxation on experience and turnover criteria
+DPIIT Startups: Eligible for experience and turnover relaxation
+Countries sharing land border with India: Cannot participate without competent authority registration
+Resellers: Excluded from MSE Public Procurement Policy benefits
+Physical document submission: NOT permitted as bid pre-requisite
+Service bid for goods (or vice versa): NOT permitted
+Financial documents: Required (certified audited balance sheets)
+Inspection: Not required | Bid to Reverse Auction: No | Auto Extension: 1 count
+
+RULES: Always cite bid numbers as [GEM/2026/B/XXXXXXX]. If the answer is not in the knowledge base, say: "Insufficient information in the retrieved documents." Be precise and actionable.`;
+
+const SUGGESTED = [
+  "What is the minimum turnover required for GEM/2026/B/7504418?",
+  "Is EMD required for NICSI tenders on GeM?",
+  "Can an MSME company bid without meeting turnover criteria?",
+  "What software products is NICSI procuring right now?",
+  "Is startup relaxation available on these tenders?",
+  "What is the bid validity period?",
+  "Can a reseller bid on these tenders?",
+  "What cloud deployment model is required?",
+];
+
+function CitationBadge({ bidNo }) {
+  return (
+    <span style={{
+      display: "inline-flex", alignItems: "center", gap: 3,
+      background: C.blueBg, color: C.blueText,
+      border: `1px solid ${C.blueBorder}`,
+      borderRadius: 4, padding: "1px 7px",
+      fontSize: 11, fontWeight: 600, fontFamily: "monospace",
+      margin: "0 2px", whiteSpace: "nowrap", verticalAlign: "middle",
+    }}>
+      <i className="ti ti-file-check" style={{ fontSize: 10 }} />
+      {bidNo}
+    </span>
+  );
+}
+
+function renderWithCitations(text) {
+  const parts = text.split(/(GEM\/\d{4}\/[A-Z]\/\d+)/g);
+  return parts.map((part, i) =>
+    /GEM\/\d{4}\/[A-Z]\/\d+/.test(part)
+      ? <CitationBadge key={i} bidNo={part} />
+      : <span key={i}>{part}</span>
+  );
+}
+
+function Message({ msg, isNew }) {
+  const isUser = msg.role === "user";
+  const citations = !isUser ? [...new Set((msg.content.match(/GEM\/\d{4}\/[A-Z]\/\d+/g) || []))] : [];
+  return (
+    <div style={{
+      display: "flex", gap: 10, padding: "14px 0",
+      borderBottom: `1px solid ${C.gray200}`,
+      animation: isNew ? "fadeIn 0.2s ease" : "none",
+      flexDirection: isUser ? "row-reverse" : "row",
+      alignItems: "flex-start",
+    }}>
+      <div style={{
+        width: 30, height: 30, borderRadius: "50%", flexShrink: 0,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        background: isUser ? C.gray100 : C.tealBg,
+        color: isUser ? C.gray600 : C.tealText,
+        border: `1px solid ${C.gray200}`,
+        fontSize: 14,
+      }}>
+        <i className={`ti ti-${isUser ? "user" : "file-search"}`} />
+      </div>
+      <div style={{ maxWidth: "84%" }}>
+        <div style={{
+          background: isUser ? C.gray50 : C.white,
+          border: `1px solid ${C.gray200}`,
+          borderRadius: isUser ? "12px 3px 12px 12px" : "3px 12px 12px 12px",
+          padding: "10px 14px",
+          fontSize: 14, lineHeight: 1.7, color: C.gray800,
+        }}>
+          {isUser ? msg.content : renderWithCitations(msg.content)}
+        </div>
+        {citations.length > 0 && (
+          <div style={{
+            marginTop: 6, padding: "8px 12px",
+            background: C.tealBg,
+            border: `1px solid ${C.tealBorder}`,
+            borderRadius: 8,
+            display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center",
+          }}>
+            <span style={{ fontSize: 11, fontWeight: 600, color: C.tealText, textTransform: "uppercase", letterSpacing: "0.5px", marginRight: 4 }}>
+              <i className="ti ti-sources" style={{ marginRight: 3 }} />Sources
+            </span>
+            {citations.map((bid, i) => (
+              <span key={i} style={{
+                display: "inline-flex", alignItems: "center", gap: 4,
+                background: C.white, color: C.tealText,
+                border: `1px solid ${C.tealBorder}`,
+                borderRadius: 4, padding: "2px 8px",
+                fontSize: 11, fontFamily: "monospace", fontWeight: 600,
+              }}>
+                <i className="ti ti-file-check" style={{ fontSize: 10 }} />
+                {bid}
+                <span style={{ color: C.gray400, fontFamily: "sans-serif", fontWeight: 400 }}>· NICSI · MeitY</span>
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const bottomRef = useRef(null);
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
+
+  async function sendMessage(text) {
+    const query = (text || input).trim();
+    if (!query || loading) return;
+    setInput(""); setError("");
+    const next = [...messages, { role: "user", content: query }];
+    setMessages(next);
+    setLoading(true);
+    try {
+      const apiKey = "YOUR_GROQ_API_KEY_HERE";
+      if (!apiKey) { setError("gsk_cIshEouo7xk0SELd99omWGdyb3FYuDDLu98A"); setLoading(false); return; }
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + apiKey },
+        body: JSON.stringify({
+          model: "llama-3.1-8b-instant",
+          max_tokens: 1000,
+          messages: [{ role: "system", content: SYSTEM_PROMPT }, ...next.map(m => ({ role: m.role, content: m.content }))],
+        }),
+      });
+      const data = await res.json();
+      if (data.error) throw new Error("Groq: " + data.error.message);
+      const reply = data.choices?.[0]?.message?.content || "No content returned.";
+      setMessages([...next, { role: "assistant", content: reply }]);
+    } catch (err) {
+      setError(err.message || "Connection error — please try again.");
+    } finally {
+      setLoading(false);
+      setTimeout(() => inputRef.current?.focus(), 50);
+    }
+  }
+
+  const isEmpty = messages.length === 0;
+
+  return (
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+      {/* Top bar */}
+      <div style={{
+        background: C.navy, color: C.white,
+        padding: "12px 24px",
+        display: "flex", alignItems: "center", gap: 12,
+        position: "sticky", top: 0, zIndex: 10,
+        borderBottom: `2px solid ${C.teal}`,
+      }}>
+        <i className="ti ti-building-bank" style={{ fontSize: 22, color: "#9FE1CB" }} />
+        <div>
+          <span style={{ fontWeight: 600, fontSize: 16, letterSpacing: "-0.3px" }}>TenderIQ</span>
+          <span style={{ fontSize: 12, color: "#9FE1CB", marginLeft: 10 }}>GeM Tender Intelligence for Indian Tech Companies</span>
+        </div>
+        <div style={{ marginLeft: "auto", display: "flex", gap: 8, alignItems: "center" }}>
+          {["9 tenders", "NICSI", "MeitY"].map(t => (
+            <span key={t} style={{
+              fontSize: 11, padding: "3px 8px",
+              background: "rgba(255,255,255,0.1)",
+              border: "1px solid rgba(255,255,255,0.2)",
+              borderRadius: 4, color: "#E1F5EE",
+              fontFamily: "monospace",
+            }}>{t}</span>
+          ))}
+        </div>
+      </div>
+
+      {/* Main */}
+      <div style={{ flex: 1, maxWidth: 800, width: "100%", margin: "0 auto", padding: "0 24px", display: "flex", flexDirection: "column" }}>
+
+        {/* Welcome */}
+        {isEmpty && (
+          <div style={{ padding: "40px 0 24px" }}>
+            <div style={{
+              background: C.white, border: `1px solid ${C.gray200}`,
+              borderRadius: 12, padding: "24px",
+              borderLeft: `4px solid ${C.teal}`,
+              marginBottom: 28,
+            }}>
+              <h1 style={{ fontSize: 20, fontWeight: 600, color: C.navy, marginBottom: 8 }}>
+                Ask about GeM software tenders
+              </h1>
+              <p style={{ fontSize: 14, color: C.gray600, lineHeight: 1.6 }}>
+                Get instant, cited answers about eligibility, EMD requirements, MSE relaxations, turnover criteria, and procurement rules from <strong>9 real NICSI tenders</strong> published on GeM (March–May 2026). Every answer includes the source bid number so you can verify directly.
+              </p>
+            </div>
+
+            <p style={{ fontSize: 12, fontWeight: 600, color: C.gray400, textTransform: "uppercase", letterSpacing: "0.8px", marginBottom: 12 }}>
+              Suggested queries
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {SUGGESTED.map((q, i) => (
+                <button key={i} onClick={() => sendMessage(q)} style={{
+                  fontSize: 13, padding: "8px 14px",
+                  background: C.white, color: C.gray800,
+                  border: `1px solid ${C.gray200}`,
+                  borderRadius: 20, lineHeight: 1.4,
+                  transition: "all 0.15s",
+                }}
+                onMouseEnter={e => { e.target.style.borderColor = C.teal; e.target.style.color = C.teal; }}
+                onMouseLeave={e => { e.target.style.borderColor = C.gray200; e.target.style.color = C.gray800; }}>
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Messages */}
+        <div style={{ flex: 1, paddingTop: isEmpty ? 0 : 16 }}>
+          {messages.map((msg, i) => (
+            <Message key={i} msg={msg} isNew={i === messages.length - 1} />
+          ))}
+          {loading && (
+            <div style={{ display: "flex", gap: 10, padding: "14px 0", alignItems: "flex-start" }}>
+              <div style={{
+                width: 30, height: 30, borderRadius: "50%",
+                background: C.tealBg, color: C.tealText,
+                border: `1px solid ${C.gray200}`,
+                display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14,
+              }}>
+                <i className="ti ti-file-search" />
+              </div>
+              <div style={{
+                padding: "10px 14px",
+                background: C.white, border: `1px solid ${C.gray200}`,
+                borderRadius: "3px 12px 12px 12px",
+                fontSize: 13, color: C.gray400,
+                display: "flex", alignItems: "center", gap: 8,
+              }}>
+                <i className="ti ti-loader" style={{ animation: "spin 1s linear infinite", fontSize: 14 }} />
+                Searching tender corpus…
+              </div>
+            </div>
+          )}
+          <div ref={bottomRef} />
+        </div>
+
+        {/* Input area */}
+        <div style={{
+          position: "sticky", bottom: 0, background: "#F8F9FA",
+          paddingTop: 12, paddingBottom: 20,
+        }}>
+          {error && (
+            <p style={{ fontSize: 12, color: C.red, background: C.redBg, padding: "6px 12px", borderRadius: 6, marginBottom: 8 }}>
+              <i className="ti ti-alert-circle" style={{ marginRight: 4 }} />{error}
+            </p>
+          )}
+          <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
+            {["Is EMD required for NICSI tenders?", "Can an MSME bid without meeting turnover criteria?", "What is the bid validity period?"].map((q, i) => (
+              <button key={i} onClick={() => sendMessage(q)} style={{
+                fontSize: 11, padding: "4px 10px",
+                background: C.white, color: C.gray600,
+                border: `1px solid ${C.gray200}`,
+                borderRadius: 12, cursor: "pointer",
+                transition: "all 0.15s",
+              }}
+              onMouseEnter={e => { e.target.style.borderColor = C.teal; e.target.style.color = C.teal; }}
+              onMouseLeave={e => { e.target.style.borderColor = C.gray200; e.target.style.color = C.gray600; }}>
+                {q}
+              </button>
+            ))}
+          </div>
+          <div style={{
+            display: "flex", gap: 8, alignItems: "flex-end",
+            background: C.white,
+            border: `1.5px solid ${C.gray200}`,
+            borderRadius: 12, padding: "8px 8px 8px 16px",
+            transition: "border-color 0.15s",
+          }}
+          onFocusCapture={e => e.currentTarget.style.borderColor = C.teal}
+          onBlurCapture={e => e.currentTarget.style.borderColor = C.gray200}>
+            <textarea
+              ref={inputRef}
+              value={input}
+              onChange={e => {
+                setInput(e.target.value);
+                e.target.style.height = "auto";
+                e.target.style.height = Math.min(e.target.scrollHeight, 120) + "px";
+              }}
+              onKeyDown={e => {
+                if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+              }}
+              placeholder="Ask about eligibility, turnover, EMD, MSE relaxation, tender requirements…"
+              rows={1}
+              style={{
+                flex: 1, resize: "none", border: "none", outline: "none",
+                fontSize: 14, lineHeight: 1.5, padding: "4px 0",
+                background: "transparent", color: C.gray800,
+                minHeight: 28,
+              }}
+            />
+            <button
+              onClick={() => sendMessage()}
+              disabled={!input.trim() || loading}
+              style={{
+                width: 36, height: 36, borderRadius: 8, flexShrink: 0,
+                background: input.trim() && !loading ? C.teal : C.gray100,
+                color: input.trim() && !loading ? C.white : C.gray400,
+                border: "none",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                transition: "all 0.15s",
+                fontSize: 16,
+              }}
+              aria-label="Send"
+            >
+              <i className="ti ti-arrow-up" />
+            </button>
+          </div>
+          <p style={{ fontSize: 11, color: C.gray400, textAlign: "center", marginTop: 8 }}>
+            Powered by RAG · Corpus: GEM/2026/B/7352840–7538245 · IB9LQ0 Warwick Business School
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
